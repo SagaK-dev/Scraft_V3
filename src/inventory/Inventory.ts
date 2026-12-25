@@ -106,7 +106,11 @@ export class Inventory implements MutableSlots {
   }
 }
 
-export function transferStack(source: MutableSlots, sourceIndex: number, target: MutableSlots, targetIndex: number, items: ItemRegistry): boolean {
+export function transferStack(
+  source: MutableSlots, sourceIndex: number, target: MutableSlots, targetIndex: number,
+  items: ItemRegistry, canReplaceSource: (itemId: number) => boolean = () => true,
+): boolean {
+  if (source === target && sourceIndex === targetIndex) return false;
   const from = source.get(sourceIndex);
   if (!from) return false;
   const to = target.get(targetIndex);
@@ -125,6 +129,7 @@ export function transferStack(source: MutableSlots, sourceIndex: number, target:
     source.set(sourceIndex, from.count > 0 ? from : null, items);
     return true;
   }
+  if (!canReplaceSource(to.itemId)) return false;
   target.set(targetIndex, from, items);
   source.set(sourceIndex, to, items);
   return true;
