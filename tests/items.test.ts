@@ -126,3 +126,28 @@ test('inventory capacity check prevents partial output loss', () => {
   assert.equal(inventory.canFullyInsert(createStack(items, ItemIds.PLANKS, 1), items), true);
   assert.equal(inventory.canFullyInsert(createStack(items, ItemIds.PLANKS, 2), items), false);
 });
+
+test('dragging onto same slot does not erase items', () => {
+  const inventory = new Inventory(2);
+  inventory.set(0, createStack(items, ItemIds.WOOD, 8), items);
+  assert.equal(transferStack(inventory, 0, inventory, 0, items), false);
+  assert.equal(inventory.get(0)?.count, 8);
+});
+
+test('restricted source rejects an incompatible stack swap but permits merge and empty target', () => {
+  const container = new Inventory(1);
+  const player = new Inventory(3);
+  const allowsFuel = (itemId: number) => itemId === ItemIds.WOOD;
+  container.set(0, createStack(items, ItemIds.WOOD, 8), items);
+  player.set(0, createStack(items, ItemIds.DIRT, 3), items);
+  assert.equal(transferStack(container, 0, player, 0, items, allowsFuel), false);
+  assert.equal(container.get(0)?.count, 8);
+  assert.equal(player.get(0)?.itemId, ItemIds.DIRT);
+  player.set(1, createStack(items, ItemIds.WOOD, 60), items);
+  assert.equal(transferStack(container, 0, player, 1, items, allowsFuel), true);
+  assert.equal(container.get(0)?.count, 4);
+  assert.equal(player.get(1)?.count, 64);
+  assert.equal(transferStack(container, 0, player, 2, items, allowsFuel), true);
+  assert.equal(container.get(0), null);
+  assert.equal(player.get(2)?.count, 4);
+});

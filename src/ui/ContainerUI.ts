@@ -152,7 +152,8 @@ export class ContainerUI {
     if (!sourceStack || !this.canAccept(target, sourceStack.itemId)) return;
     event.preventDefault();
     if (source.source === target.source && source.index === target.index) return;
-    transferStack(this.source(source), source.index, this.source(target), target.index, this.items);
+    transferStack(this.source(source), source.index, this.source(target), target.index, this.items,
+      itemId => this.canAccept(source, itemId));
     this.render();
   };
 
